@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aplikasi Pengawasan Kemetrologian</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#f6f7f9}
+header{background:#f1c40f;padding:12px;text-align:center;font-weight:700}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.card{background:#fff;padding:14px;border-radius:10px;margin-bottom:10px}
+.btn{padding:8px 12px;border:none;border-radius:6px;background:#f1c40f;font-weight:700}
+.btn.secondary{background:#6c757d;color:#fff}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#f1c40f;display:flex}
+.bottom-nav button{flex:1;padding:10px;border:none;background:none;font-weight:700}
+</style>
+</head>
+
+<body>
+
+<header>Aplikasi Pengawasan Kemetrologian</header>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="card"><button class="btn" onclick="openPage('grafik')">📊 Grafik Pengawasan</button></div>
+  <div class="card"><button class="btn" onclick="openPage('laporan')">📝 Laporan</button></div>
+</div>
+
+<!-- LAPORAN (placeholder aman) -->
+<div id="laporan" class="page">
+  <h3>Laporan</h3>
+  <p>(Form UTTP / BDKT / Potensi tetap bisa kamu tempel di sini nanti)</p>
+  <button class="btn secondary" onclick="goHome()">⬅ Kembali</button>
+</div>
+
+<!-- GRAFIK -->
+<div id="grafik" class="page">
+  <h3>Grafik Pengawasan UTTP</h3>
+
+  <label>Tahun:</label>
+  <select id="filter-year">
+    <option>2024</option>
+    <option>2025</option>
+    <option selected>2026</option>
+  </select>
+
+  <button class="btn" onclick="loadGrafikUTTP()">Tampilkan</button>
+
+  <div class="card">
+    <canvas id="chartUttp" height="200"></canvas>
+  </div>
+
+  <button class="btn secondary" onclick="goHome()">⬅ Kembali</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button onclick="goHome()">Home</button>
+  <button onclick="openPage('grafik')">Grafik</button>
+</div>
+
+<script>
+/* =========================
+   KONFIGURASI
+========================= */
+const APPS_SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycbw1JKPNXKZ4ief6OQSou2Q-Ye3adGKUR9nDVTlebRqJwnLcQ5OrfafZftUfUCA3S5fO/exec";
+
+/* =========================
+   NAVIGASI
+========================= */
+function openPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){ openPage('home'); }
+
+/* =========================
+   GRAFIK UTTP (FINAL)
+========================= */
+let chartUttp = null;
+
+async function loadGrafikUTTP(){
+  const year = document.getElementById('filter-year').value;
+
+  const res = await fetch(
+    APPS_SCRIPT_URL + `?mode=grafik&jenis=UTTP&year=${year}`
+  );
+  const data = await res.json();
+
+  const ctx = document.getElementById('chartUttp').getContext('2d');
+  if(chartUttp) chartUttp.destroy();
+
+  chartUttp = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Melanggar','Tidak Melanggar'],
+      datasets:[{
+        label:'Jumlah',
+        data:[data.melanggar, data.tidak],
+        backgroundColor:['#e74c3c','#2ecc71']
+      }]
+    },
+    options:{responsive:true}
+  });
+}
+</script>
+
+</body>
+</html>
